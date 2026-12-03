@@ -2,6 +2,12 @@ name: OpenZYX public pricing audit
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+
+concurrency:
+  group: openzyx-public-pricing-audit
+  cancel-in-progress: false
 
 permissions:
   contents: read
