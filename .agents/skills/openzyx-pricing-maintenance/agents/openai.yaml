@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenZYX 价格维护与验收"
+  short_description: "验收 OpenZYX 价格数据接入、官方采集、发布回滚并执行日常巡检"
+  default_prompt: "使用 $openzyx-pricing-maintenance 检查 OpenZYX 价格数据的维护状态，列出验收证据、问题和下一步。"

@@ -1,3 +1,7 @@
+> 本 Fork 由 Dawyer 用于维护 OpenZYX 模型价格数据。
+> [使用说明](openzyx/README.md) · [实施与验收计划](openzyx/PLAN.md) · [维护 Skill](.agents/skills/openzyx-pricing-maintenance/SKILL.md)
+> 当前导出是待核验的数据交接产物，不代表已完成官方价格核验或网站部署。以下保留原项目说明。
+
 <p align="center">
   <a href="https://models.dev">
     <picture>

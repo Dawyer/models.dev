@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "providers": ["openai", "anthropic", "google", "deepseek"],
+  "modelTypes": ["chat"]
+}
