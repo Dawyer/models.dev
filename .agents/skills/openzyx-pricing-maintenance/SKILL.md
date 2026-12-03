@@ -11,10 +11,12 @@ description: 验收 OpenZYX 模型价格数据接入、官方采集、定时更�
 
 本 skill 不会自行安排定时任务，也不表示计划中的功能已经存在。缺少功能是待实施项，缺少证据是未验证项。
 
+用户明确要求逐阶段确认：只执行当前已授权阶段，完成后交付验收证据并等待用户明确确认 OK。检查通过、PR 合并或用户提供凭据不等于允许进入下一阶段；阶段内必要检查和修复无需反复确认。
+
 ## 定位与路由
 
 - 从当前目录、Git remote、项目配置定位 OpenZYX；`/root/t3test` 是创建时的工作区线索，不是固定目录。数据仓库为 `https://github.com/Dawyer/models.dev`；默认分支创建时为 `dev`，执行时确认。
-- 用户确认 OpenZYX 本身没有 GitHub 仓库、部署在 Cloudflare。不要假设有网站 Actions 或要求必须先建仓库；无提交 SHA 时用源码/产物哈希及 Cloudflare 部署版本记录验收证据。
+- OpenZYX 网站已备份并托管至 GitHub 私有仓库 `https://github.com/Dawyer/openzyx`（Private），正式发布分支为 `master`，部署在 Cloudflare Worker `openzyx`（`openzyx.com` / `www.openzyx.com`）。工作流入口为 `.github/workflows/ci.yml`（PR 自动检查 / `workflow_dispatch`）与 `.github/workflows/deploy.yml`（`master` 分支 `push` 自动部署与 `workflow_dispatch` 手动部署，先通过 `ci.yml` 检查再使用同一构建产物发布）。执行前仍需核对最新提交 SHA 与 Cloudflare 部署版本，不将绿灯等价于价格内容已核验。
 - 阅读适用的 AGENTS.md，检查工作区状态、脚本与部署配置，不修改无关工作。
 - 用户指定阶段时，只读 [阶段验收门槛](references/acceptance.md) 对应部分。“日常巡检”关注任务健康、新鲜度、异常变更与线上版本；“完整验收”覆盖所有已实施阶段。
 - 先读 [项目入口与维护约定](references/project-map.md) 定位代码。它是检查线索，以当前代码为准。

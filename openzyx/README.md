@@ -26,7 +26,7 @@ bun run openzyx:export
 
 ## GitHub 校验和产物
 
-这两份新工作流需要具备 `workflow` 权限的 GitHub 凭据才能上传。若 Actions 中暂时看不到它们，先检查是否已完成工作流提交；不要把本地测试通过当成托管 CI 已运行。
+两份新工作流随本提交提供。上传需要 `workflow` 写入权限，运行结果以 Actions 的真实记录为准；不要把本地测试通过当成托管 CI 已运行。阶段 1 只运行数据检查，不触发官方采集。后续阶段必须等用户明确确认 OK。
 
 `OpenZYX data checks` 工作流在 dev push、指向 dev 的 PR 和手动运行时执行：安装固定依赖、全库校验、相关测试和导出，然后上传保留 14 天的 artifact。
 

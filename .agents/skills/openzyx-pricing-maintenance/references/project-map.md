@@ -4,9 +4,9 @@
 
 ## OpenZYX
 
-- 用户确认 OpenZYX 没有 GitHub 仓库，目前部署在 Cloudflare。创建时本地源码位于 `/root/t3test`。不要假设存在 OpenZYX Actions、远程仓库、正式发布分支或自动部署链路；检查当前源码与实际部署的对应关系。
-- 维护前先确认本地源码完整且可重建，并保留源码、配置和可恢复的发布产物。Cloudflare 上已部署的产物不能直接视作完整源码备份。是否新建网站仓库由用户决定，不因验收自动创建。
-- 没有网站仓库时，初期通过本地构建和 Wrangler 发布；数据仓库仍可用 Actions 采集。网站定时取数/发布必须另外实现并验证，不能把数据仓库更新视作网站已自动更新。
+- OpenZYX 网站仓库位于 `https://github.com/Dawyer/openzyx`（Private），正式发布分支为 `master`，本地工作区位于 `/root/t3test`，部署在 Cloudflare Worker `openzyx`（`openzyx.com` / `www.openzyx.com`）。
+- 网站工作流入口：`.github/workflows/ci.yml`（`pull_request -> master`、`workflow_dispatch` 与 `workflow_call` 复用检查：`npm ci`、`npm run build:seo`、`node scripts/verify-site.mjs`、`wrangler deploy --dry-run`，无生产 Secrets）与 `.github/workflows/deploy.yml`（`push -> master` 与 `workflow_dispatch`，先经 `ci.yml` 检查并固定 `openzyx-public-dist-<sha>` 产物再部署到 `openzyx`）。
+- 维护前确认本地/GitHub 源码与线上部署版本的对应关系；数据仓库仍独立用 Actions 采集，不能把数据仓库更新视作网站已自动更新，也不能将未核验的价格更新自动并入网站发布。
 - `wrangler.jsonc`：Worker openzyx、入口 `src/index.js`、静态资源 `public/`，含 openzyx.com/www.openzyx.com 的生产路由，不能复用到预览部署。
 - `scripts/sync-pricing.mjs`：读取 models.dev、LiteLLM、BenchGecko，并有手写补充报价。独立更新要逐项处置，不只修改一个 URL。
 - `public/data/pricing.json`：字段 updatedAt、sources、modelFamilyCount、providerCount、channelCounts、models。报价有 id/name/provider/pid/channel/tier/input/output/cache/context。
