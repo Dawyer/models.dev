@@ -31,9 +31,21 @@ jobs:
         run: bun validate > "$RUNNER_TEMP/openzyx-validation.json"
       - run: bun run openzyx:test
       - run: bun run openzyx:export
+      - name: Verify public prices without provider credentials
+        run: bash openzyx/audit-public-pricing.sh artifacts/openzyx/catalog.json artifacts/public-pricing-audit
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: openzyx-catalog-${{ github.sha }}
           path: artifacts/openzyx/
           if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: openzyx-public-price-report
+          path: |
+            artifacts/public-pricing-audit/*.json
+            artifacts/public-pricing-audit/SHA256SUMS
+            artifacts/public-pricing-audit/fetched-at.txt
+          if-no-files-found: ignore
           retention-days: 14

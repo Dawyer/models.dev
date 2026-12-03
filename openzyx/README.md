@@ -34,20 +34,16 @@ artifact 不是永久存储或公开网站接口。未来网站可以 checkout �
 
 原作者的工作流保留其仓库限制，不使用原作者 AWS、Cloudflare、域名或 SDK 发布配置。新流程无需 Cloudflare 凭据，也不部署任何网站。
 
-## 手动官方采集
+## 手动核对公开价格
 
-在仓库 Actions 选择 `OpenZYX official sync (manual)`，从 dev 运行。
+在 Actions 中运行 `OpenZYX public pricing audit`，或在仓库根目录运行：
 
-1. 在仓库 Actions Secrets 配置所选厂商的 `DEEPSEEK_API_KEY` 或 `ANTHROPIC_API_KEY`，无需同时配置两家。
-2. 选择 provider，首次保持 `create_pr = false`：只 dry-run，查看报告，不写仓库数据。
-3. 对照官方价格和计价条件核验后，可再次运行并选择 `create_pr = true`。校验和测试通过后，生成 `automation/openzyx-<provider>` 分支的更新 PR。
-4. 审核 PR 对应的来源任务和官方条件，人工合并。不会自动合并、不会部署 OpenZYX、不会标记为已核验。
+```bash
+bun run openzyx:export
+bash openzyx/audit-public-pricing.sh artifacts/openzyx/catalog.json artifacts/public-pricing-audit
+```
 
-机器人分支仅供同步流程维护，不在该分支手工编辑。机器人创建 PR 需要仓库允许 Actions 创建 PR；若该设置关闭，生成 PR 会失败，代码和导出流程仍需据实判断。使用 GITHUB_TOKEN 创建的 PR 不一定触发新的 PR 检查，来源任务已执行数据校验和相关测试；合并前检查真实证据。
-
-目前只开放 DeepSeek 和 Anthropic，因为已有官方价格解析器。OpenAI/Google 当前同步逻辑主要更新目录/限制，价格解析属于后续任务。**不提供虚假的四家价格全自动更新保证。**
-
-本次不配置 cron。完成真实来源核验、两次手动运行和异常演练后，再按计划启用每 6 小时定时检查。GitHub 定时调度不保证准点，Fork 也可能默认禁用工作流。
+报告目录需为新目录。脚本直接读取四家厂商的公开文档，记录抓取时间、哈希及逐模型比对结果，无需厂商 API Key。遇到解析失败或明确价格差异时退出失败。不能从公开文档确认的记录保留待审核，由维护者决定是否更新报价。
 
 ## 来源、恢复与维护
 

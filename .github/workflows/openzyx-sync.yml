@@ -1,97 +1,33 @@
-name: OpenZYX official sync (manual)
+name: OpenZYX public pricing audit
 
-# Enable a schedule only after real source checks and two manual acceptance runs.
 on:
   workflow_dispatch:
-    inputs:
-      provider:
-        description: Provider with an existing official pricing parser
-        type: choice
-        options: [deepseek, anthropic]
-        required: true
-      create_pr:
-        description: Write catalog changes and open a review PR (otherwise dry run)
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
-concurrency:
-  group: openzyx-sync-${{ inputs.provider }}
-  cancel-in-progress: false
-
 jobs:
-  sync:
-    if: github.repository == 'Dawyer/models.dev' && github.ref == 'refs/heads/dev'
+  audit:
+    if: github.repository == 'Dawyer/models.dev'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: write
-      pull-requests: write
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
-          ref: dev
+          persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
-      - name: Check provider credentials
-        env:
-          PROVIDER: ${{ inputs.provider }}
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          case "$PROVIDER" in
-            deepseek) test -n "$DEEPSEEK_API_KEY" || { echo 'Missing DEEPSEEK_API_KEY secret'; exit 1; } ;;
-            anthropic) test -n "$ANTHROPIC_API_KEY" || { echo 'Missing ANTHROPIC_API_KEY secret'; exit 1; } ;;
-            *) echo 'Unsupported provider'; exit 1 ;;
-          esac
-      - name: Sync official source
-        env:
-          PROVIDER: ${{ inputs.provider }}
-          CREATE_PR: ${{ inputs.create_pr }}
-          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          if [ "$CREATE_PR" = true ]; then
-            bun models:sync "$PROVIDER" --no-issues
-          else
-            bun models:sync "$PROVIDER" --dry-run --no-issues
-          fi
-      - name: Validate catalog (keep full output out of logs)
-        run: bun validate > "$RUNNER_TEMP/openzyx-validation.json"
-      - run: bun run openzyx:test
       - run: bun run openzyx:export
-      - name: Attach review report
-        if: always()
-        run: |
-          if [ -f .sync/model-sync-report.md ]; then
-            cat .sync/model-sync-report.md >> "$GITHUB_STEP_SUMMARY"
-          fi
+      - run: bash openzyx/audit-public-pricing.sh artifacts/openzyx/catalog.json artifacts/public-pricing-audit
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
-          name: openzyx-sync-${{ inputs.provider }}-${{ github.run_id }}
+          name: openzyx-public-pricing-audit
           path: |
-            artifacts/openzyx/
-            .sync/model-sync-report.md
-          include-hidden-files: true
-          if-no-files-found: error
+            artifacts/public-pricing-audit/*.json
+            artifacts/public-pricing-audit/SHA256SUMS
+            artifacts/public-pricing-audit/fetched-at.txt
+          if-no-files-found: ignore
           retention-days: 14
-      - name: Propose catalog changes
-        if: inputs.create_pr
-        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676
-        with:
-          token: ${{ github.token }}
-          base: dev
-          branch: automation/openzyx-${{ inputs.provider }}
-          commit-message: 'chore(openzyx): sync official ${{ inputs.provider }} catalog'
-          title: 'chore(openzyx): review official ${{ inputs.provider }} update'
-          body: |
-            Official-source sync candidate. Review the Actions report and original pricing conditions before merging.
-            Sync execution does not mark inherited prices as verified. No website deployment or auto-merge.
-            The sync job ran validation and parser tests. A PR opened with GITHUB_TOKEN may not trigger another check run; verify its source run.
-          add-paths: |
-            models/
-            providers/
