@@ -1,10 +1,7 @@
 schema = 2
+base_model = "nace-ai/drex-max"
 type = "decision"
-name = "Drex Max"
 description = "Decision model for typed evaluation of shared state"
-family = "drex"
-open_weights = false
-release_date = "2026-10-21"
 
 [modalities]
 input = ["text", "image"]
@@ -14,11 +11,6 @@ output = ["text"]
 tools = { supported = false }
 reasoning = { supported = false }
 structured_output = false
-temperature = false
-
-[limit]
-context = 262_144
-output = 0
 
 [api.systemone]
 sdk = { aisdk = "@ai-sdk/typesafe-ai", opencodeai = "@opencode/ai/providers/openrouter/decisions" }

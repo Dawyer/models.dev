@@ -10,7 +10,7 @@ description = "StepFun flash model for efficient multimodal reasoning, coding, a
 [capabilities]
 tools = { supported = true, choice = ["auto", "none", "required", "tool"] }
 reasoning = { supported = true, effort = ["low", "medium", "high"] }
-structured_output = true
+structured_output = false
 
 [limit]
 context = 262_144
